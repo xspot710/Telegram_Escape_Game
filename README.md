@@ -3,9 +3,9 @@
 A Telegram-based escape room game where players solve puzzles and progress through different stages.
 
 ## Features ✨
-- 📌 **Progress tracking** – Automatically saves user progress.
+- 📌 **Progress tracking** – The game saves moves and password attempts to a local file per chat.
 - 🔢 **Password challenges** – Solve puzzles to unlock new areas.
-- 📸 **Image-based hints** – Each stage includes images for clues.
+- 📸 **Image-based hints** – Scenes can include image clues.
 - 🎮 **Interactive gameplay** – Select actions via inline buttons.
 
 ## How to play
@@ -55,4 +55,4 @@ files or existing player saves are required.
 This project is **not open source**. Unauthorized use, copying, modification,  
 distribution, or any form of reproduction is strictly prohibited.  
 
-See the [`LICENSE`](./LICENSE) file for more details.  
+See the [`LICENSE`](./LICENSE) file for more details.
