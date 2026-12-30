@@ -7,7 +7,7 @@ BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN_ESCAPEGAME")
 user_games = {}  # 全局字典，用於存用戶遊玩記錄
 image_to_file_id = {} # 存照片的
 
-bot = telebot.TeleBot(BOT_TOKEN)
+bot = telebot.TeleBot(BOT_TOKEN, threaded=False)
 
 @bot.message_handler(commands=['start'])
 def exp_start(msg):
@@ -22,6 +22,24 @@ def exp_start(msg):
     bot.send_message(id, text)
 
 
+@bot.message_handler(commands=['Delete_TP'])
+def reset_progress(msg):
+    user_id = msg.from_user.id
+    TPGame.reset(user_id)
+    user_games.pop(user_id, None)
+    bot.send_message(msg.chat.id, "進度已刪除。請用 /TP_Escape 重新開始。")
+
+
+def controls(game, actions):
+    markup = InlineKeyboardMarkup()
+    if "password" in game.get_current_state():
+        markup.add(InlineKeyboardButton(text="輸入密碼", callback_data="ask_input"))
+    for action in actions:
+        label = action["action"]
+        markup.add(InlineKeyboardButton(text=label, callback_data=f"normal{label}"))
+    return markup
+
+
 @bot.message_handler(commands=['TP_Escape'])
 def send_photo_to_group(msg):
     user_id = msg.from_user.id
@@ -30,21 +48,14 @@ def send_photo_to_group(msg):
     tpgame = user_games[user_id]
     image, description, actions = tpgame.tg_display()
     image_path = f'images/{image}'
-    markup = InlineKeyboardMarkup()
-    for action in actions:
-        if not "condition" in action:
-            button = InlineKeyboardButton(text=action["action"], callback_data=f'normal{action["action"]}')
-        elif "unlocked" in action["condition"]["conditionKey"]:
-            button = InlineKeyboardButton(text=action["action"], callback_data=f'normal{action["action"]}')
-        else:
-            button = InlineKeyboardButton(text=action["action"], callback_data=f'normal{action["action"]}')
-        markup.add(button)
+    markup = controls(tpgame, actions)
 
     if image ==  "5_0.jpg":
         # 這裡就代表說成功逃脫了。
         with open(image_path, 'rb') as photo:
             send = bot.send_photo(msg.chat.id, photo, caption=description)
-            send = bot.send_message(msg.chat.id, "完成成就：")
+            bot.send_message(msg.chat.id, "完成成就：")
+        return
 
     if image in image_to_file_id:
         file_id = image_to_file_id[image]
@@ -66,15 +77,8 @@ def handle_query(call):
     tpgame.make_move(action)
     image, description, actions = tpgame.tg_display()
     image_path = f'images/{image}'
-    markup = InlineKeyboardMarkup()
-    if "password" in tpgame.get_current_state():
-        button = InlineKeyboardButton(text="輸入密碼", callback_data="ask_input")
-        markup.add(button)
-    for action in actions:
-        button = InlineKeyboardButton(text=action["action"], callback_data=f'normal{action["action"]}')
+    markup = controls(tpgame, actions)
 
-        markup.add(button)
-    
     bot.delete_message(user_id, message_id)
 
     if image in image_to_file_id:
@@ -92,6 +96,11 @@ def ask_input(call):
     bot.register_next_step_handler(msg, handle_input)
 
 def handle_input(msg):
+    # Telegram routes the next message here even if it is a command.
+    if msg.text == "/Delete_TP":
+        return reset_progress(msg)
+    if msg.text == "/TP_Escape":
+        return send_photo_to_group(msg)
     user_id = msg.from_user.id
     message_id = msg.id
     bot.delete_message(user_id, message_id)
@@ -102,12 +111,7 @@ def handle_input(msg):
     tpgame.make_move(pwd)
     image, description, actions = tpgame.tg_display()
     image_path = f'images/{image}'
-    markup = InlineKeyboardMarkup()
-    if "password" in tpgame.get_current_state():
-        button = InlineKeyboardButton(text="輸入密碼", callback_data="ask_input")
-    for action in actions:
-        button = InlineKeyboardButton(text=action["action"], callback_data=f'normal{action["action"]}')   
-        markup.add(button)
+    markup = controls(tpgame, actions)
 
     if image in image_to_file_id:
         file_id = image_to_file_id[image]
@@ -118,6 +122,5 @@ def handle_input(msg):
             file_id = send.photo[0].file_id
             image_to_file_id[image] = file_id
 
-    
-bot.polling(none_stop=True)
-
+if __name__ == "__main__":
+    bot.polling(none_stop=True)

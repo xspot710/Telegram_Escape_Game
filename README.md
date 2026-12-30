@@ -8,25 +8,48 @@ A Telegram-based escape room game where players solve puzzles and progress throu
 - 📸 **Image-based hints** – Each stage includes images for clues.
 - 🎮 **Interactive gameplay** – Select actions via inline buttons.
 
-## How to Play 🛠️
-- ### play though telegram bot
-Set up bot token
+## How to play
+
+Run the commands below from the project root using Python 3.10 or newer.
+Keep the original `saves/states.json` and `images/` alongside the scripts.
+
+### Terminal
+
 ```sh
-export TELEGRAM_BOT_TOKEN_ESCAPEGAME="your_bot_token_here"
-```
-Run the bot
-```sh
-python telebot_ganme.py
-```
-- ### play though terminal
-```sh
-python tp_gamne.py
+python3 tp_game.py
 ```
 
-## telegram bot Commands  🚀
-- `/start` – show all commands
-- `/TP_Escape` – Resume or start a new session
-- `/Delete_TP` – Reset progress
+Type an action, `exit` to leave, or `reset` to clear the local player's progress.
+The optional `ascii-image-converter` displays illustrations in the terminal.
+Without it the game prints the image path so you can view clues separately.
+Pillow is only needed if calling `display_with_image()` directly.
+
+### Telegram
+
+Use a virtual environment, install the bot library and set
+`TELEGRAM_BOT_TOKEN_ESCAPEGAME` in the environment before starting the bot.
+Keep the token private.
+
+```sh
+python3 -m pip install pyTelegramBotAPI
+python3 telebot_game.py
+```
+
+Use a private chat with a single bot process. Progress is stored locally
+in `saves/states_<player>.json`. Keep these files private.
+
+- `/start` – Show commands
+- `/TP_Escape` – Resume or start a session
+- `/Delete_TP` – Delete your saved progress
+
+### Offline tests
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+Tests use synthetic rooms and a simulated bot. No token, network, image
+files or existing player saves are required.
 
 ## License 📜  
 This project is **not open source**. Unauthorized use, copying, modification,  

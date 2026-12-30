@@ -1,0 +1,5 @@
+/saves/states_*.json
+/saves/.progress-*.tmp
+__pycache__/
+
+.env
